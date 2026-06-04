@@ -1,4 +1,4 @@
-args <- commandArgs(trailingOnly = TRUE)
+#args <- commandArgs(trailingOnly = TRUE)
 #input_dir <- args[1]
 #output_dir <- args[2]
 

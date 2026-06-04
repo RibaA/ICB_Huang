@@ -1,5 +1,3 @@
-## load libraries
-
 library(Biobase)
 library(SummarizedExperiment)
 library(MultiAssayExperiment)
@@ -7,7 +5,7 @@ library(stringr)
 
 source_location <- "https://raw.githubusercontent.com/BHKLAB-Pachyderm/ICB_Common/main"
 # source_location <- "~/Documents/GitHub/Pachyderm/PredictIO_ICB/ICB_Common"
-load("C:/ICB_Cho/data/output/Gencode.v40.annotation.RData")
+load("data/output/Gencode.v19.annotation.RData")
 
 get_MultiAssayExp <- function(study, input_dir, expr_with_counts_isoforms=FALSE){ 
   source(paste(source_location, "code", "CNA_Functions.R", sep = "/"))
@@ -65,5 +63,5 @@ get_MultiAssayExp <- function(study, input_dir, expr_with_counts_isoforms=FALSE)
 
 ## get MAE object
 
-dat <- get_MultiAssayExp(study = "Cho", output_dir, expr_with_counts_isoforms=FALSE)
-saveRDS(dat, file=file.path(output_dir, "ICB_Cho.rds"))
+dat <- get_MultiAssayExp(study = "Huang", output_dir, expr_with_counts_isoforms=FALSE)
+saveRDS(dat, file=file.path(output_dir, "ICB_Huang.rds"))

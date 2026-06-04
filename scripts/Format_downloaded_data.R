@@ -1,9 +1,6 @@
-## load libraries
-
 library(GEOquery)
 library(data.table)
 library(readxl)
-library(readr)
 library(stringr)
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -11,21 +8,34 @@ args <- commandArgs(trailingOnly = TRUE)
 work_dir <- "data"
 
 # CLIN.txt
-dat <- getGEO(filename = file.path(work_dir, 'GSE123728_series_matrix.txt.gz'))
+gse <- getGEO("GSE123728", GSEMatrix = TRUE) #GSE123728
+eset <- gse[[1]]
+clin_geo <- pData(eset)
+rownames(clin_geo) <- clin_geo$geo_accession
+clin_geo <- clin_geo[order(rownames(clin_geo)), ]
 
-# Extract clinical/phenotype (metadata / sample info)
-clin <- pData(dat)
-clin <- as.data.frame(clin)
-clin <- clin[order(rownames(clin)), ]
+# load clinical metadata from https://precog.stanford.edu/
+clin_precog <- readRDS(file.path('C:/Insight/data/PRECOG', 'ici_precog_all_datasets_clinical.rds'))
+datasetID <-  "GSE123728"
 
-write.table(clin, file=file.path(work_dir, 'CLIN.txt'), sep = "\t" ,  row.names = FALSE)
+clin_precog <- clin_precog[clin_precog$Dataset == datasetID, ]
+clin <- dplyr::left_join(
+  clin_precog,
+  clin_geo,
+  by = "geo_accession"
+)
 
-# EXP_TPM.tsv 
-expr <- read_tsv( file = file.path(work_dir, "GSE126044_norm_counts_TPM_GRCh38.p13_NCBI.tsv") ) 
-expr <- as.data.frame(expr)
-expr <- expr[order(expr$GeneID), ]
-rownames(expr) <- expr$GeneID
-expr <- expr[, -1]
-expr <- expr[, order(colnames(expr))]
+write.table(clin, file=file.path(work_dir, 'CLIN.txt'), sep = "\t" , quote = FALSE , row.names = FALSE)
+
+# EXP_TPM.tsv
+expr <- exprs(eset)
+dim(expr)
+
+## gene annotation
+feat <- fData(eset)
+head(feat)
+
+genes <- feat$ORF
+rownames(expr) <- genes
 
 write.table(expr, file=file.path(work_dir, 'EXP_TPM.tsv'), sep = "\t" , quote = FALSE , row.names = TRUE, col.names=TRUE)
